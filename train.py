@@ -25,8 +25,8 @@ DATASET_URL = (
 
 
 # Update these once before pushing to your own repository.
-STUDENT_NAME = "Your Name"
-ROLL_NO = "Your Roll Number"
+STUDENT_NAME = "SriHarsha Bodicherla"
+ROLL_NO = "2022BCD0002"
 
 
 # Edit this section for each experiment.
@@ -146,4 +146,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
