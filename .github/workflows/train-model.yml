@@ -1,0 +1,70 @@
+name: Train Wine Quality Model
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  train-and-report:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run training script
+        run: python train.py
+
+      - name: Add metrics to job summary
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          results = json.loads(Path("outputs/results.json").read_text(encoding="utf-8"))
+          summary_path = Path("${{ github.step_summary }}")
+          summary = f"""# Lab 2 Training Summary
+
+          **Name:** {results["student_name"]}
+          **Roll Number:** {results["roll_no"]}
+
+          | Metric | Value |
+          | --- | --- |
+          | MSE | {results["mse"]:.6f} |
+          | R2 Score | {results["r2_score"]:.6f} |
+
+          ## Experiment Details
+
+          - Model: {results["model_name"]}
+          - Test Size: {results["test_size"]}
+          - Scaler: {results["scaler"]}
+          - Feature Selection: {results["feature_selection"]}
+          - Model Parameters: {results["model_params"]}
+          """
+          summary_path.write_text(summary, encoding="utf-8")
+          PY
+
+      - name: Upload trained model artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: trained-model
+          path: outputs/trained_model.pkl
+
+      - name: Upload results artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: evaluation-results
+          path: outputs/results.json
+
